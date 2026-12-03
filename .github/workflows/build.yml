@@ -31,16 +31,9 @@ jobs:
         with:
           submodules: true
           fetch-depth: 0
-      - name: Install WPM
+      - name: Prepare verified WPM build tool
         shell: pwsh
-        run: |
-          $installer = Join-Path $env:RUNNER_TEMP 'install-wpm.cmd'
-          Invoke-WebRequest -UseBasicParsing 'https://github.com/Thewafflication/wpm/releases/latest/download/install.cmd' -OutFile $installer
-          & $installer
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $wpmDirectory = Join-Path $env:ProgramFiles 'WPM'
-          if (-not (Test-Path (Join-Path $wpmDirectory 'wpm.exe') -PathType Leaf)) { throw 'WPM installation failed.' }
-          Add-Content -LiteralPath $env:GITHUB_PATH -Value $wpmDirectory
+        run: ./.github/scripts/Prepare-Wpm.ps1
       - name: Configure
         shell: pwsh
         run: cmake --preset "${{ matrix.arch }}-debug" -DWPM_SIGNING_KEY=
@@ -73,18 +66,9 @@ jobs:
       - name: Use isolated WPM data directory
         shell: pwsh
         run: '"WPM_DATA_DIR=$env:RUNNER_TEMP\wpm-data" >> $env:GITHUB_ENV'
-      - name: Install WPM
+      - name: Prepare verified WPM build tool
         shell: pwsh
-        run: |
-          $installer = Join-Path $env:RUNNER_TEMP 'install-wpm.cmd'
-          Invoke-WebRequest -UseBasicParsing 'https://github.com/Thewafflication/wpm/releases/latest/download/install.cmd' -OutFile $installer
-          & $installer
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $wpmDirectory = Join-Path $env:ProgramFiles 'WPM'
-          $wpmExecutable = Join-Path $wpmDirectory 'wpm.exe'
-          if (-not (Test-Path -LiteralPath $wpmExecutable -PathType Leaf)) { throw 'WPM installation failed.' }
-          Add-Content -LiteralPath $env:GITHUB_PATH -Value $wpmDirectory
-          & $wpmExecutable --version
+        run: ./.github/scripts/Prepare-Wpm.ps1
       - name: Prepare release signing key
         id: signing
         shell: pwsh
